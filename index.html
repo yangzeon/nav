@@ -1256,12 +1256,76 @@ function _renderQR(canvas, text) {
   document.body.removeChild(tmp);
 }
 
+function stripTomlComment(line) {
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') inString = !inString;
+    if (ch === '#' && !inString) return line.slice(0, i);
+  }
+  return line;
+}
+
+function parseTomlValue(raw) {
+  const value = raw.trim();
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  if (value.startsWith('"') && value.endsWith('"')) return JSON.parse(value);
+  return value;
+}
+
+function parseConfigToml(text) {
+  const services = [];
+  let current = null;
+
+  text.split(/\r?\n/).forEach((rawLine, idx) => {
+    const line = stripTomlComment(rawLine).trim();
+    if (!line) return;
+
+    if (line === '[[services]]') {
+      current = {};
+      services.push(current);
+      return;
+    }
+
+    const eq = line.indexOf('=');
+    if (eq < 1 || !current) {
+      throw new Error(`config.toml 第 ${idx + 1} 行格式错误`);
+    }
+
+    const key = line.slice(0, eq).trim();
+    const value = parseTomlValue(line.slice(eq + 1));
+    current[key] = value;
+  });
+
+  return services.map(item => ({
+    name: String(item.name || ''),
+    local_ip: String(item.local_ip || ''),
+    tailscale_ip: String(item.tailscale_ip || ''),
+    port: String(item.port || ''),
+    pinned: item.pinned === true,
+    tag: String(item.tag || ''),
+  })).filter(item => item.name);
+}
+
 (async () => {
   try {
-    const res = await fetch('config.json');
+    const res = await fetch('config.toml');
     if (!res.ok) throw 0;
-    appData = await res.json();
-  } catch { appData = DEMO; }
+    appData = parseConfigToml(await res.text());
+  } catch (err) {
+    console.warn('config.toml 加载失败，使用内置 DEMO 数据', err);
+    appData = DEMO;
+  }
   render();
 })();
 </script>
