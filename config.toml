@@ -1,0 +1,252 @@
+# OmniNav 服务配置
+# 每个 [[services]] 是一个导航入口。
+# pinned = true 表示显示在常用区；tag 只取第一个字显示在图标右下角。
+
+[[services]]
+name = "AIwebUI"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "16830"
+pinned = true
+tag = ""
+
+[[services]]
+name = "MDCx"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "13077"
+pinned = false
+tag = ""
+
+[[services]]
+name = "emby"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "8096"
+pinned = true
+tag = "7"
+
+[[services]]
+name = "embyzdz"
+local_ip = "pub1.emby.wtf"
+tailscale_ip = ""
+port = "443"
+pinned = false
+tag = "终"
+
+[[services]]
+name = "相册"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "5000"
+pinned = false
+tag = ""
+
+[[services]]
+name = "MoonTV"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "13005"
+pinned = true
+tag = ""
+
+[[services]]
+name = "moviepilot"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "13000"
+pinned = false
+tag = ""
+
+[[services]]
+name = "酒馆"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "36580"
+pinned = true
+tag = ""
+
+[[services]]
+name = "群晖"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "5000"
+pinned = true
+tag = "7"
+
+[[services]]
+name = "群晖"
+local_ip = "10.10.10.253"
+tailscale_ip = ""
+port = "5000"
+pinned = false
+tag = "2"
+
+[[services]]
+name = "路由器"
+local_ip = "10.10.10.251"
+tailscale_ip = ""
+port = "80"
+pinned = false
+tag = "1"
+
+[[services]]
+name = "路由器"
+local_ip = "10.10.10.216"
+tailscale_ip = ""
+port = "80"
+pinned = false
+tag = "K"
+
+[[services]]
+name = "FRP"
+local_ip = "100.96.109.74"
+tailscale_ip = ""
+port = "27277"
+pinned = true
+tag = "香"
+
+[[services]]
+name = "Docker"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "9000"
+pinned = true
+tag = "Portainer"
+
+[[services]]
+name = "Lucky"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "16601"
+pinned = false
+tag = ""
+
+[[services]]
+name = "IYUU"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "28780"
+pinned = false
+tag = ""
+
+[[services]]
+name = "下载"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "6880"
+pinned = false
+tag = "ARIA"
+
+[[services]]
+name = "下载qB"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "8880"
+pinned = false
+tag = "7"
+
+[[services]]
+name = "MT"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "8001"
+pinned = false
+tag = ""
+
+[[services]]
+name = "订阅sub"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "13001"
+pinned = false
+tag = ""
+
+[[services]]
+name = "图片压缩"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "17777"
+pinned = false
+tag = ""
+
+[[services]]
+name = "素材采集"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "16883"
+pinned = false
+tag = ""
+
+[[services]]
+name = "PDF工具箱"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "18300"
+pinned = false
+tag = ""
+
+[[services]]
+name = "唤醒"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "3300"
+pinned = false
+tag = ""
+
+[[services]]
+name = "镜像代理"
+local_ip = "hf-mirror.com"
+tailscale_ip = ""
+port = "443"
+pinned = false
+tag = "HF"
+
+[[services]]
+name = "CPA"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "8317/management.html"
+pinned = true
+tag = ""
+
+[[services]]
+name = "DY采集"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "16833"
+pinned = false
+tag = ""
+
+[[services]]
+name = "小雅ALIST"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "5245"
+pinned = false
+tag = "A"
+
+[[services]]
+name = "OLIST腾讯深圳"
+local_ip = "olist.1az.cc"
+tailscale_ip = "olist.1az.cc"
+port = "443"
+pinned = false
+tag = "腾"
+
+[[services]]
+name = "备份中心"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "36677"
+pinned = false
+tag = ""
+
+[[services]]
+name = "wp-test"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "38880"
+pinned = false
+tag = ""
+
