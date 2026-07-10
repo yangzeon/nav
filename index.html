@@ -191,12 +191,6 @@ body::after {
   background: linear-gradient(90deg, var(--border-mid) 0%, transparent 100%);
 }
 
-.row-badge {
-  font-family: var(--mono); font-size: 10px; color: var(--text-muted);
-  background: rgba(0,0,0,.04); border: 1px solid var(--border);
-  border-radius: 10px; padding: 1px 8px;
-}
-
 .chevron {
   color: var(--text-muted); font-size: 14px; line-height: 1;
   transition: transform var(--ease); flex-shrink: 0;
@@ -303,6 +297,15 @@ body::after {
 .card-sm .icon-stack { width: 34px; height: 34px; }
 .card-sm .icon-letter { font-size: 14px; border-radius: 6px; }
 
+/* icons/ 目录中的站点图标：图标尺寸跟随 .icon-stack */
+.app-icon {
+  width: 100%; height: 100%;
+  display: block; object-fit: cover;
+  border-radius: var(--r-sm);
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+.card-sm .app-icon { border-radius: 6px; }
+
 /* ── TAG BADGE ──────────────────────────────────────── */
 /* 右下角圆圈：width / height 控制圆圈大小，right / bottom 控制位置，font-size 控制圆圈内文字大小 */
 .tag {
@@ -333,6 +336,39 @@ body::after {
 }
 .card-sm .card-name { font-size: 9px; bottom: 5px; }
 .card:hover .card-name { color: var(--text-dim); }
+
+/* ── GROUPED ALL SERVICES ───────────────────────────── */
+.group-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 分组显示列数：桌面一行 2 个分组 */
+  gap: 12px;
+  overflow: hidden;
+}
+.group-layout.is-closed { max-height: 0 !important; opacity: 0; pointer-events: none; }
+.group-layout .card { animation: none; }
+
+.service-group {
+  min-width: 0;
+}
+
+.group-title {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 7px;
+  font-size: 11px; font-weight: 500; color: var(--text-muted);
+}
+.group-title::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+}
+.group-count {
+  font-family: var(--mono); font-size: 9px; color: var(--text-muted);
+}
+.group-grid {
+  display: grid;
+  gap: 8px;
+  justify-content: start;
+}
 
 /* ── GAP ────────────────────────────────────────────── */
 .gap { height: 24px; }
@@ -627,6 +663,7 @@ body::after {
   .tag { width: 17px; height: 17px; right: -5px; bottom: -5px; font-size: 8px; }
   /* 手机端 name 字号 */
   .card-name { display: block; font-size: 11px; bottom: 7px; }
+  .group-layout { grid-template-columns: 1fr; gap: 14px; }
 }
 </style>
 </head>
@@ -749,12 +786,46 @@ function makeLetterEl(name) {
   return d;
 }
 
+function iconKeyFromTitle(title) {
+  const match = String(title || '').trim().toLowerCase().match(/[a-z][a-z0-9]*/);
+  return match ? match[0] : '';
+}
+
+function iconCandidates(item) {
+  if (item.icon_path) return [item.icon_path];
+
+  // 未填写 icon_path 时，按页面标题第一个英文单词自动查找 icons/<key>.*。
+  // 例如 "wp-test" 使用 icons/wp.png；相同 key 的服务会共用同一个图标。
+  const key = iconKeyFromTitle(item.name);
+  return key ? ['png', 'svg', 'ico', 'webp', 'jpg'].map(ext => `icons/${key}.${ext}`) : [];
+}
+
 function buildIconWrap(item) {
   const wrap = document.createElement('div');
   wrap.className = 'icon-wrap';
   const stack = document.createElement('div');
   stack.className = 'icon-stack';
-  stack.appendChild(makeLetterEl(item.name));
+
+  const candidates = iconCandidates(item);
+  if (candidates.length) {
+    const img = document.createElement('img');
+    img.className = 'app-icon';
+    img.alt = item.name;
+    let current = 0;
+    img.onerror = () => {
+      current += 1;
+      if (current < candidates.length) {
+        img.src = candidates[current];
+      } else {
+        img.remove();
+        stack.prepend(makeLetterEl(item.name));
+      }
+    };
+    img.src = candidates[current];
+    stack.appendChild(img);
+  } else {
+    stack.appendChild(makeLetterEl(item.name));
+  }
 
   if (item.tag) {
     const b = document.createElement('span');
@@ -770,7 +841,7 @@ function buildIconWrap(item) {
 /* ═══════════════════════════════════════════════════
    BUILD CARD
 ═══════════════════════════════════════════════════ */
-function buildCard(item, idx, small, size) {
+function buildCard(item, idx, small, size, animate = true) {
   const url  = getUrl(item);
   const card = document.createElement('a');
   card.className = 'card' + (small ? ' card-sm' : '');
@@ -778,7 +849,7 @@ function buildCard(item, idx, small, size) {
   card.target    = '_blank';
   card.rel       = 'noopener noreferrer';
   card.title     = `${item.name} — ${url}`;
-  card.style.cssText = `width:${size}px;height:${size}px;animation-delay:${idx * .03}s`;
+  card.style.cssText = `width:${size}px;height:${size}px;animation-delay:${animate ? idx * .03 : 0}s`;
 
   card.appendChild(buildIconWrap(item));
 
@@ -790,6 +861,43 @@ function buildCard(item, idx, small, size) {
   return card;
 }
 
+function groupServices(items) {
+  const map = new Map();
+  items.forEach(item => {
+    const group = String(item.group || '').trim() || '未分组';
+    if (!map.has(group)) map.set(group, []);
+    map.get(group).push(item);
+  });
+  return Array.from(map, ([name, services]) => ({ name, services }));
+}
+
+function buildServiceGroup(group, groupIdx, cardSize, allCols) {
+  const box = document.createElement('section');
+  const count = group.services.length;
+  box.className = 'service-group';
+
+  const title = document.createElement('div');
+  title.className = 'group-title';
+  const titleText = document.createElement('span');
+  titleText.textContent = group.name;
+  const titleCount = document.createElement('span');
+  titleCount.className = 'group-count';
+  titleCount.textContent = count;
+  title.appendChild(titleText);
+  title.appendChild(titleCount);
+  box.appendChild(title);
+
+  const grid = document.createElement('div');
+  grid.className = 'group-grid';
+  const cols = count < 3 ? count : (count < 4 ? 3 : Math.min(allCols, count));
+  grid.style.gridTemplateColumns = colsTpl(Math.max(1, cols), cardSize);
+  group.services.forEach((item, i) => {
+    grid.appendChild(buildCard(item, groupIdx * 10 + i, false, cardSize, false));
+  });
+  box.appendChild(grid);
+  return box;
+}
+
 /* ═══════════════════════════════════════════════════
    RENDER
 ═══════════════════════════════════════════════════ */
@@ -799,15 +907,14 @@ function render() {
 
   const { pinCard, pinCols, allCols } = calcSizes();
 
-  /* ── 1. Pinned (8 cols, 1 row, always open) ─────── */
+  /* ── 1. Pinned (only shown before "显示全部") ─────── */
   const pinned = appData.filter(a => a.pinned);
-  if (pinned.length) {
+  if (!allOpen && pinned.length) {
     const pinRows = Math.ceil(pinned.length / pinCols);
     const head = mkEl('div', 'row-head');
     head.innerHTML = `
       <span class="row-title accent">▸ 常用</span>
-      <div class="row-line"></div>
-      <span class="row-badge">${pinned.length}</span>`;
+      <div class="row-line"></div>`;
     page.appendChild(head);
 
     const grid = mkEl('div', 'grid');
@@ -816,48 +923,45 @@ function render() {
     grid.style.overflow  = 'hidden';
     pinned.forEach((item, i) => grid.appendChild(buildCard(item, i, false, pinCard)));
     page.appendChild(grid);
+
+    page.appendChild(mkEl('div', 'gap'));
   }
 
-  page.appendChild(mkEl('div', 'gap'));
-
-  /* ── 2. All-apps (10 cols, collapsible) ─────────── */
-  const others = appData.filter(a => !a.pinned);
-  if (others.length) {
-    const rows  = Math.ceil(others.length / allCols);
-    const openH = rows * (pinCard + GAP) + GAP + 4;
-
+  /* ── 2. All-apps (grouped, collapsible) ─────────── */
+  const groupedItems = allOpen ? appData : appData.filter(a => !a.pinned);
+  if (groupedItems.length) {
     /* row header (kept small, label only) */
     const head2 = mkEl('div', 'row-head');
     head2.innerHTML = `
       <span class="row-title dim">全部服务</span>
-      <div class="row-line"></div>
-      <span class="row-badge">${others.length}</span>`;
+      <div class="row-line"></div>`;
 
     /* big prominent toggle button */
     const toggleBtn = mkEl('button', 'all-toggle-btn');
     toggleBtn.id = 'allToggleBtn';
     toggleBtn.innerHTML = allOpen
       ? '<span class="all-toggle-chevron">▾</span> 收起全部'
-      : '<span class="all-toggle-chevron rot">▾</span> 展开全部';
+      : '<span class="all-toggle-chevron rot">▾</span> 显示全部';
 
-    const grid2 = mkEl('div', 'grid grid-all' + (allOpen ? '' : ' is-closed'));
-    grid2.style.gridTemplateColumns = colsTpl(allCols, pinCard);
-    grid2.style.maxHeight = allOpen ? openH + 'px' : '0';
+    const grid2 = mkEl('div', 'group-layout' + (allOpen ? '' : ' is-closed'));
+    groupServices(groupedItems).forEach((group, i) => {
+      grid2.appendChild(buildServiceGroup(group, i, pinCard, allCols));
+    });
+
+    function setAllMaxHeight() {
+      grid2.style.maxHeight = allOpen ? grid2.scrollHeight + 4 + 'px' : '0';
+    }
 
     function doToggle() {
       allOpen = !allOpen;
-      grid2.classList.toggle('is-closed', !allOpen);
-      grid2.style.maxHeight = allOpen ? openH + 'px' : '0';
-      toggleBtn.innerHTML = allOpen
-        ? '<span class="all-toggle-chevron">▾</span> 收起全部'
-        : '<span class="all-toggle-chevron rot">▾</span> 展开全部';
+      render();
     }
     toggleBtn.addEventListener('click', doToggle);
 
-    others.forEach((item, i) => grid2.appendChild(buildCard(item, i, false, pinCard)));
     page.appendChild(head2);
     page.appendChild(toggleBtn);
     page.appendChild(grid2);
+    setAllMaxHeight();
   }
 
   /* ── 3. Base64 / QR Tool ────────────────────────── */
@@ -1314,6 +1418,8 @@ function parseConfigToml(text) {
     port: String(item.port || ''),
     pinned: item.pinned === true,
     tag: String(item.tag || ''),
+    group: String(item.group || ''),
+    icon_path: String(item.icon_path || ''),
   })).filter(item => item.name);
 }
 
