@@ -1021,18 +1021,18 @@ function render() {
   dockerSection.innerHTML = `
     <div class="divider">
       <div class="divider-line"></div>
-      <span class="divider-text">Docker 镜像代理</span>
+      <span class="divider-text">Docker / GitHub 加速</span>
       <div class="divider-line"></div>
     </div>
     <div class="docker-tool">
       <div class="docker-input-row">
         <input class="docker-input" id="dockerInput"
-          placeholder="输入镜像地址，如 ghcr.io/user/image:tag 或 nginx:latest"
+          placeholder="输入镜像或 GitHub URL，如 ghcr.io/user/image:tag、github.com/owner/repo.git"
           spellcheck="false" autocomplete="off" />
         <button class="docker-go-btn" id="dockerGoBtn">获取命令</button>
       </div>
       <div class="docker-cmds" id="dockerCmds">
-        <div class="docker-hint">输入镜像地址后点击「获取命令」</div>
+        <div class="docker-hint">输入地址后点击「获取命令」</div>
       </div>
     </div>`;
   page.appendChild(dockerSection);
@@ -1048,12 +1048,79 @@ function initDockerTool() {
   const cmds  = document.getElementById('dockerCmds');
   if (!input) return;
 
-  function generate() {
-    const raw = input.value.trim()
+  function normalizeRaw(raw) {
+    return raw
       .replace(/^docker\s+pull\s+/i, '')
-      .replace(/^https?:\/\//i, '')
+      .replace(/^curl\s+-L\s+-O\s+/i, '')
+      .replace(/^git\s+clone\s+/i, '')
+      .replace(/^curl\s+/i, '')
       .trim();
+  }
+
+  function unwrapUrl(raw) {
+    const stripped = raw.trim();
+    const nested = stripped.match(/^https?:\/\/[^/]+\/(https?:\/\/.+)$/i);
+    if (nested) return nested[1];
+    return stripped;
+  }
+
+  function toUrl(raw) {
+    const value = unwrapUrl(normalizeRaw(raw));
+    if (!value) return '';
+    return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  }
+
+  function classifyGithub(urlText) {
+    let url;
+    try {
+      url = new URL(urlText);
+    } catch {
+      return null;
+    }
+
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.replace(/\/+$/, '');
+    const accelUrl = `https://${PROXY_DOMAIN}/${urlText}`;
+
+    if (host === 'api.github.com') {
+      return [{
+        step: '①',
+        label: 'GitHub API 加速',
+        cmd: `curl "${accelUrl}"`,
+      }];
+    }
+
+    if (host === 'github.com' && /\/releases\/download\//i.test(path)) {
+      return [{
+        step: '①',
+        label: 'Release 下载',
+        cmd: `curl -L -O "${accelUrl}"`,
+      }];
+    }
+
+    if (host === 'github.com' && /\.git$/i.test(path)) {
+      return [{
+        step: '①',
+        label: 'Git Clone',
+        cmd: `git clone ${accelUrl}`,
+      }];
+    }
+
+    return null;
+  }
+
+  function generate() {
+    const raw = input.value.trim();
+    const normalized = normalizeRaw(raw);
+    const imageInput = normalized.replace(/^https?:\/\//i, '').trim();
+    const urlText = toUrl(raw);
     if (!raw) { showToast('请输入镜像地址'); return; }
+
+    const githubLines = classifyGithub(urlText);
+    if (githubLines) {
+      renderCommands(githubLines);
+      return;
+    }
 
     /* ── parse registry + imagePath ─────────────────
        hubproxy 路由规则：
@@ -1062,9 +1129,9 @@ function initDockerTool() {
        · 其他已知 registry
          → PROXY_DOMAIN/registry.host/image[:tag]
     ─────────────────────────────────────────────── */
-    const parts = raw.split('/');
+    const parts = imageInput.split('/');
     let registry  = '';
-    let imagePath = raw;
+    let imagePath = imageInput;
 
     // 第一段含 '.' 或 ':' 才视为 registry host
     if (parts.length >= 2 && /[.:]/.test(parts[0])) {
@@ -1092,6 +1159,10 @@ function initDockerTool() {
       { step: '③', label: '删除代理镜像', cmd: `docker rmi ${proxyRef}` },
     ];
 
+    renderCommands(lines);
+  }
+
+  function renderCommands(lines) {
     cmds.innerHTML = '';
     lines.forEach(({ step, cmd }) => {
       const item = mkEl('div', 'docker-cmd-item');
