@@ -15,6 +15,16 @@ tag = ""
 icon_path = ""
 
 [[services]]
+name = "Newapi"
+group = "AI"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "63000"
+pinned = true
+tag = ""
+icon_path = ""
+
+[[services]]
 name = "MDCx"
 group = "影视工具"
 local_ip = "10.10.10.250"
@@ -80,7 +90,7 @@ group = ""
 local_ip = "10.10.10.250"
 tailscale_ip = "100.70.38.51"
 port = "36580"
-pinned = true
+pinned = false
 tag = ""
 icon_path = ""
 
