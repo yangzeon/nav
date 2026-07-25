@@ -135,6 +135,16 @@ tag = "香"
 icon_path = "icons/frp.ico"
 
 [[services]]
+name = "FRPs67"
+group = "路由"
+local_ip = "100.85.193.73"
+tailscale_ip = ""
+port = "27277"
+pinned = false
+tag = "6"
+icon_path = "icons/frp.ico"
+
+[[services]]
 name = "Docker"
 group = ""
 local_ip = "10.10.10.250"
