@@ -25,6 +25,16 @@ tag = ""
 icon_path = ""
 
 [[services]]
+name = "CPA"
+group = "AI"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "8317/management.html"
+pinned = true
+tag = ""
+icon_path = "icons/cpa.svg"
+
+[[services]]
 name = "MDCx"
 group = "影视工具"
 local_ip = "10.10.10.250"
@@ -145,16 +155,6 @@ tag = "6"
 icon_path = "icons/frp.ico"
 
 [[services]]
-name = "Docker"
-group = ""
-local_ip = "10.10.10.250"
-tailscale_ip = "100.70.38.51"
-port = "9000"
-pinned = true
-tag = "Portainer"
-icon_path = "icons/docker.png"
-
-[[services]]
 name = "下载"
 group = "下载"
 local_ip = "10.10.10.250"
@@ -226,13 +226,33 @@ icon_path = "icons/pdf.ico"
 
 [[services]]
 name = "唤醒"
-group = "路由"
+group = "本地"
 local_ip = "10.10.10.250"
 tailscale_ip = "100.70.38.51"
 port = "3300"
 pinned = false
 tag = ""
 icon_path = ""
+
+[[services]]
+name = "备份中心"
+group = "本地"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "36677"
+pinned = false
+tag = ""
+icon_path = ""
+
+[[services]]
+name = "Docker"
+group = "本地"
+local_ip = "10.10.10.250"
+tailscale_ip = "100.70.38.51"
+port = "9000"
+pinned = true
+tag = "Portainer"
+icon_path = "icons/docker.png"
 
 [[services]]
 name = "镜像代理"
@@ -243,16 +263,6 @@ port = "443"
 pinned = false
 tag = "HF"
 icon_path = "icons/hf.ico"
-
-[[services]]
-name = "CPA"
-group = "AI"
-local_ip = "10.10.10.250"
-tailscale_ip = "100.70.38.51"
-port = "8317/management.html"
-pinned = true
-tag = ""
-icon_path = "icons/cpa.svg"
 
 [[services]]
 name = "DY采集"
@@ -285,14 +295,14 @@ tag = "腾"
 icon_path = "icons/olist.svg"
 
 [[services]]
-name = "备份中心"
+name = "olist群晖"
 group = "网盘"
 local_ip = "10.10.10.250"
 tailscale_ip = "100.70.38.51"
-port = "36677"
+port = "5244"
 pinned = false
-tag = ""
-icon_path = ""
+tag = "群"
+icon_path = "icons/olist.svg"
 
 [[services]]
 name = "wp-test"
